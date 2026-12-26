@@ -167,7 +167,7 @@ async function exercise(baseURL, work) {
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
     await api("devices", {
-      deviceId, deviceName: "SSE 回环模拟", protocolKey: "Dahua.TcpClient",
+      deviceId, deviceName: "SSE 回环模拟", protocolKey: "Generic.TcpClient",
       host: "127.0.0.1", port: server.address().port, isEnabled: true,
       tailDelimiter: "\\r\\n", encodingName: "ASCII", frameTimeoutMs: 50,
       dedupWindowSeconds: 0, ignoreNoRead: true, noReadTokens: "NoRead,NR", traceType: "TrackIn"

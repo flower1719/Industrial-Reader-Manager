@@ -2,21 +2,21 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading.Channels;
-using ReaderCollector.Protocol.Dahua;
+using ReaderCollector.Protocol.Tcp;
 using Xunit;
 
 namespace ReaderCollector.Protocol.Tests;
 
-public sealed class DahuaTcpReaderClientTests
+public sealed class GenericTcpReaderClientTests
 {
     private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(5);
 
     [Fact]
     public async Task NormalBarcodeDelivery_PopulatesAllMessageFields()
     {
-        await using var server = new MockDahuaTcpServer();
+        await using var server = new MockTcpReaderServer();
         var options = CreateOptions("DEV-NORMAL", server.Port);
-        await using var client = new DahuaTcpReaderClient(options);
+        await using var client = new GenericTcpReaderClient(options);
         var harness = new ClientEventHarness(client);
 
         DateTimeOffset beforeSend = DateTimeOffset.UtcNow.AddSeconds(-1);
@@ -31,7 +31,7 @@ public sealed class DahuaTcpReaderClientTests
         ReaderMessage message = await harness.ReadMessageAsync(DefaultTimeout);
 
         Assert.Equal("DEV-NORMAL", message.DeviceId);
-        Assert.Equal(ProtocolKeys.DahuaTcpClient, message.ProtocolKey);
+        Assert.Equal(ProtocolKeys.GenericTcpClient, message.ProtocolKey);
         Assert.Equal(payloadText, message.RawPayload);
         Assert.Equal("DEMO_CODE_0001", message.Barcode);
         Assert.False(message.IsNoRead);
@@ -45,9 +45,9 @@ public sealed class DahuaTcpReaderClientTests
     [Fact]
     public async Task StickyPackets_SingleWriteWithThreeFrames_EmitsThreeOrderedMessages()
     {
-        await using var server = new MockDahuaTcpServer();
+        await using var server = new MockTcpReaderServer();
         var options = CreateOptions("DEV-STICKY", server.Port);
-        await using var client = new DahuaTcpReaderClient(options);
+        await using var client = new GenericTcpReaderClient(options);
         var harness = new ClientEventHarness(client);
 
         await client.StartAsync(CancellationToken.None);
@@ -71,9 +71,9 @@ public sealed class DahuaTcpReaderClientTests
     [Fact]
     public async Task FragmentedHalfPackets_SplitAcrossDelayedWrites_EmitsSingleCleanMessage()
     {
-        await using var server = new MockDahuaTcpServer();
+        await using var server = new MockTcpReaderServer();
         var options = CreateOptions("DEV-FRAG", server.Port);
-        await using var client = new DahuaTcpReaderClient(options);
+        await using var client = new GenericTcpReaderClient(options);
         var harness = new ClientEventHarness(client);
 
         await client.StartAsync(CancellationToken.None);
@@ -101,13 +101,13 @@ public sealed class DahuaTcpReaderClientTests
     [Fact]
     public async Task CustomHexHeaderAndTailDelimiter_ValidEmitsAndMismatchFiresProtocolErrorOnly()
     {
-        await using var server = new MockDahuaTcpServer();
+        await using var server = new MockTcpReaderServer();
         var options = CreateOptions("DEV-HEX", server.Port) with
         {
             HeaderPrefix = "HEX:02",
             TailDelimiter = "HEX:03"
         };
-        await using var client = new DahuaTcpReaderClient(options);
+        await using var client = new GenericTcpReaderClient(options);
         var harness = new ClientEventHarness(client);
 
         await client.StartAsync(CancellationToken.None);
@@ -129,7 +129,7 @@ public sealed class DahuaTcpReaderClientTests
 
         ReaderProtocolErrorEvent protocolError = await harness.ReadProtocolErrorAsync(DefaultTimeout);
         Assert.Equal("DEV-HEX", protocolError.DeviceId);
-        Assert.Equal(ProtocolKeys.DahuaTcpClient, protocolError.ProtocolKey);
+        Assert.Equal(ProtocolKeys.GenericTcpClient, protocolError.ProtocolKey);
         Assert.Equal("HEADER_MISMATCH", protocolError.ErrorCode);
         Assert.False(string.IsNullOrWhiteSpace(protocolError.Message));
 
@@ -143,12 +143,12 @@ public sealed class DahuaTcpReaderClientTests
     [Fact]
     public async Task NoReadDetection_MatchesConfiguredTokensCaseInsensitively()
     {
-        await using var server = new MockDahuaTcpServer();
+        await using var server = new MockTcpReaderServer();
         var options = CreateOptions("DEV-NOREAD", server.Port) with
         {
             NoReadTokens = "NoRead,NG"
         };
-        await using var client = new DahuaTcpReaderClient(options);
+        await using var client = new GenericTcpReaderClient(options);
         var harness = new ClientEventHarness(client);
 
         await client.StartAsync(CancellationToken.None);
@@ -176,13 +176,13 @@ public sealed class DahuaTcpReaderClientTests
     [Fact]
     public async Task SilenceTimeoutFraming_EmitsFramesWithoutAbortingSocket()
     {
-        await using var server = new MockDahuaTcpServer();
+        await using var server = new MockTcpReaderServer();
         var options = CreateOptions("DEV-SILENCE", server.Port) with
         {
             TailDelimiter = string.Empty,
             FrameTimeoutMs = 80
         };
-        await using var client = new DahuaTcpReaderClient(options);
+        await using var client = new GenericTcpReaderClient(options);
         var harness = new ClientEventHarness(client);
 
         await client.StartAsync(CancellationToken.None);
@@ -214,13 +214,13 @@ public sealed class DahuaTcpReaderClientTests
     [Fact]
     public async Task MaxFrameBytesOverflow_FiresFrameOverflowAndRecoversForNextFrame()
     {
-        await using var server = new MockDahuaTcpServer();
+        await using var server = new MockTcpReaderServer();
         var options = CreateOptions("DEV-OVERFLOW", server.Port) with
         {
             MaxFrameBytes = 4096,
             TailDelimiter = "\\r\\n"
         };
-        await using var client = new DahuaTcpReaderClient(options);
+        await using var client = new GenericTcpReaderClient(options);
         var harness = new ClientEventHarness(client);
 
         await client.StartAsync(CancellationToken.None);
@@ -248,12 +248,12 @@ public sealed class DahuaTcpReaderClientTests
     [Fact]
     public async Task AutoReconnectOnDisconnect_AndManualReconnectAsync_RecoverSeamlessly()
     {
-        await using var server = new MockDahuaTcpServer();
+        await using var server = new MockTcpReaderServer();
         var options = CreateOptions("DEV-RECONNECT", server.Port) with
         {
             MaxReconnectDelayMs = 200
         };
-        await using var client = new DahuaTcpReaderClient(options);
+        await using var client = new GenericTcpReaderClient(options);
         var harness = new ClientEventHarness(client);
 
         await client.StartAsync(CancellationToken.None);
@@ -296,9 +296,9 @@ public sealed class DahuaTcpReaderClientTests
     [Fact]
     public async Task SendCommandAsync_ReturnsTrueAndDeliversPayloadWhenConnected_ReturnsFalseWhenDisconnected()
     {
-        await using var server = new MockDahuaTcpServer();
+        await using var server = new MockTcpReaderServer();
         var options = CreateOptions("DEV-CMD", server.Port);
-        await using var client = new DahuaTcpReaderClient(options);
+        await using var client = new GenericTcpReaderClient(options);
         var harness = new ClientEventHarness(client);
 
         byte[] commandBytes = Encoding.ASCII.GetBytes("TRIG_START\r\n");
@@ -327,9 +327,9 @@ public sealed class DahuaTcpReaderClientTests
     [Fact]
     public async Task ProbeAsync_ListeningLoopbackServer_ReturnsSuccessWithNonNegativeLatency()
     {
-        await using var server = new MockDahuaTcpServer();
+        await using var server = new MockTcpReaderServer();
         var options = CreateOptions("DEV-PROBE-OK", server.Port);
-        await using var client = new DahuaTcpReaderClient(options);
+        await using var client = new GenericTcpReaderClient(options);
 
         ReaderProbeResult result = await client.ProbeAsync(CancellationToken.None);
 
@@ -355,7 +355,7 @@ public sealed class DahuaTcpReaderClientTests
         {
             ConnectTimeoutMs = 5000
         };
-        await using var client = new DahuaTcpReaderClient(options);
+        await using var client = new GenericTcpReaderClient(options);
 
         ReaderProbeResult result = await client.ProbeAsync(CancellationToken.None);
 
@@ -371,12 +371,12 @@ public sealed class DahuaTcpReaderClientTests
     [InlineData("::1")]
     public async Task ProbeAsync_UnavailableOrInvalidLocalBindAddress_ReturnsLocalBindFailed(string localBindAddress)
     {
-        await using var server = new MockDahuaTcpServer();
+        await using var server = new MockTcpReaderServer();
         var options = CreateOptions("DEV-PROBE-BADBIND", server.Port) with
         {
             LocalBindAddress = localBindAddress
         };
-        await using var client = new DahuaTcpReaderClient(options);
+        await using var client = new GenericTcpReaderClient(options);
 
         ReaderProbeResult result = await client.ProbeAsync(CancellationToken.None);
 
@@ -388,12 +388,12 @@ public sealed class DahuaTcpReaderClientTests
     [Fact]
     public async Task ExplicitLocalBindAddress_Loopback_ProbesAndConnectsCleanly()
     {
-        await using var server = new MockDahuaTcpServer();
+        await using var server = new MockTcpReaderServer();
         var options = CreateOptions("DEV-LOCALBIND", server.Port) with
         {
             LocalBindAddress = "127.0.0.1"
         };
-        await using var client = new DahuaTcpReaderClient(options);
+        await using var client = new GenericTcpReaderClient(options);
         var harness = new ClientEventHarness(client);
 
         ReaderProbeResult probe = await client.ProbeAsync(CancellationToken.None);
@@ -464,11 +464,11 @@ public sealed class DahuaTcpReaderClientTests
         return buffer;
     }
 
-    private sealed class MockDahuaTcpServer : IAsyncDisposable
+    private sealed class MockTcpReaderServer : IAsyncDisposable
     {
         private readonly TcpListener _listener;
 
-        public MockDahuaTcpServer()
+        public MockTcpReaderServer()
         {
             _listener = new TcpListener(IPAddress.Loopback, 0);
             _listener.Start();

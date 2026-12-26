@@ -44,7 +44,7 @@ public static class ReaderCollectorApp
             builder.Configuration.GetSection(SqlServerSinkOptions.SectionName));
 
         // Exact lifecycle & dependency registration order:
-        // 1. Protocol (static factory & built-in Dahua.TcpClient)
+        // 1. Protocol (static factory & built-in Generic.TcpClient)
         // 2. Infrastructure (SQLite WAL ADO.NET, RollingDeviceLogWriter starts first / stops last)
         // 3. Application (DB bootstrap -> Pipeline -> DeviceSessionManager -> Fallback -> Retention)
         builder.Services.AddReaderCollectorProtocol();

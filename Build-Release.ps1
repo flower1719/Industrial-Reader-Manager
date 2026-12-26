@@ -33,6 +33,7 @@ try {
         Copy-Item -LiteralPath (Join-Path $publish $file) -Destination $package
     }
     Copy-Item -LiteralPath 'THIRD-PARTY-NOTICES.txt' -Destination $package
+    Copy-Item -LiteralPath 'LICENSE' -Destination $package
     $zip = Join-Path $work $name
     [IO.Compression.ZipFile]::CreateFromDirectory($package, $zip)
     $check = Join-Path $work 'check'

@@ -196,7 +196,7 @@ public sealed class DatabaseConfigAndOomHardeningTests
     [Fact]
     public async Task DatabaseConfig_HotReloadsGlobalDedupWindow_WithoutRestart()
     {
-        await using var server = await VirtualDahuaServer.StartNewAsync();
+        await using var server = await VirtualTcpReaderServer.StartNewAsync();
         await using var harness = await TestHostHarness.StartAsync();
         await harness.InitializeAuthAsync();
 

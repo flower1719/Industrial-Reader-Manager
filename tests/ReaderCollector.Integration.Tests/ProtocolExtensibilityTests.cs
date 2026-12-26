@@ -34,7 +34,7 @@ public sealed class ProtocolExtensibilityTests
             "/api/protocols",
             HostJsonContext.Default.ListString);
         Assert.Contains(MockProtocolKey, protocols);
-        Assert.Contains(ProtocolKeys.DahuaTcpClient, protocols);
+        Assert.Contains(ProtocolKeys.GenericTcpClient, protocols);
 
         // 2. Create a device configured with protocolKey = "Mock.TcpClient".
         const string deviceId = "MOCK_READER_01";

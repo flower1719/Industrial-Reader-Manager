@@ -1,4 +1,4 @@
-using ReaderCollector.Protocol.Dahua;
+using ReaderCollector.Protocol.Tcp;
 using Xunit;
 
 namespace ReaderCollector.Protocol.Tests;
@@ -6,19 +6,19 @@ namespace ReaderCollector.Protocol.Tests;
 public sealed class ProtocolFactoryTests
 {
     [Fact]
-    public void DefaultFactory_ExposesDahuaTcpClientProtocol()
+    public void DefaultFactory_ExposesGenericTcpClientProtocol()
     {
         var factory = new CodeReaderProtocolFactory();
 
-        Assert.Contains(ProtocolKeys.DahuaTcpClient, factory.SupportedProtocols);
+        Assert.Contains(ProtocolKeys.GenericTcpClient, factory.SupportedProtocols);
     }
 
     [Theory]
-    [InlineData("Dahua.TcpClient")]
-    [InlineData("dahua.tcpclient")]
-    [InlineData("DAHUA.TCPCLIENT")]
-    [InlineData("  dAhUa.TcPcLiEnT  ")]
-    public async Task Create_DahuaTcpClient_IsCaseInsensitive(string protocolKey)
+    [InlineData("Generic.TcpClient")]
+    [InlineData("generic.tcpclient")]
+    [InlineData("GENERIC.TCPCLIENT")]
+    [InlineData("  gEnErIc.TcPcLiEnT  ")]
+    public async Task Create_GenericTcpClient_IsCaseInsensitive(string protocolKey)
     {
         var factory = new CodeReaderProtocolFactory();
         var options = new DeviceProtocolOptions
@@ -31,7 +31,7 @@ public sealed class ProtocolFactoryTests
 
         await using ICodeReaderClient client = factory.Create(options);
 
-        Assert.IsType<DahuaTcpReaderClient>(client);
+        Assert.IsType<GenericTcpReaderClient>(client);
         Assert.Equal("DEV-01", client.DeviceId);
         Assert.Equal(protocolKey, client.ProtocolKey);
     }
@@ -53,7 +53,7 @@ public sealed class ProtocolFactoryTests
         };
 
         var ex = Assert.Throws<NotSupportedException>(() => factory.Create(options));
-        Assert.Contains(ProtocolKeys.DahuaTcpClient, ex.Message);
+        Assert.Contains(ProtocolKeys.GenericTcpClient, ex.Message);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class ProtocolFactoryTests
 
         var factory = new CodeReaderProtocolFactory(registrations: [registration]);
 
-        Assert.Contains(ProtocolKeys.DahuaTcpClient, factory.SupportedProtocols);
+        Assert.Contains(ProtocolKeys.GenericTcpClient, factory.SupportedProtocols);
         Assert.Contains("Mock.TcpClient", factory.SupportedProtocols);
 
         var options = new DeviceProtocolOptions

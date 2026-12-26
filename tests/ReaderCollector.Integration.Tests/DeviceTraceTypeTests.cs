@@ -91,7 +91,7 @@ public sealed class DeviceTraceTypeTests
     [Fact]
     public async Task LegacyTraceType_SurvivesStartupAndEnableDisableWithoutRewriting()
     {
-        await using var reader = await VirtualDahuaServer.StartNewAsync();
+        await using var reader = await VirtualTcpReaderServer.StartNewAsync();
         var root = Directory.CreateTempSubdirectory("rc-trace-").FullName;
         try
         {

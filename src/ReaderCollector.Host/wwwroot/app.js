@@ -36,7 +36,7 @@ const state = {
   historyMode: "barcodes", // "barcodes" | "events"
 
   devices: [],
-  protocols: ["Dahua.TcpClient"],
+  protocols: ["Generic.TcpClient"],
   networkInterfaces: [],
   health: null,
   dbConfig: null,
@@ -1740,7 +1740,7 @@ function populateProtocolSelect(selectedKey) {
   sel.innerHTML = list
     .map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)
     .join("");
-  sel.value = selectedKey || list[0] || "Dahua.TcpClient";
+  sel.value = selectedKey || list[0] || "Generic.TcpClient";
 }
 
 function populateNicSelect(selectedIp) {
@@ -1930,7 +1930,7 @@ async function openDeviceModal(device = null) {
   $("dev-main-eqp-id").value = isEdit ? (device.mainEqpId || "") : "";
   $("dev-main-eqp-name").value = isEdit ? (device.mainEqpName || "") : "";
   $("dev-zone").value = isEdit ? device.networkZone : state.filterZone || "";
-  populateProtocolSelect(isEdit ? device.protocolKey : "Dahua.TcpClient");
+  populateProtocolSelect(isEdit ? device.protocolKey : "Generic.TcpClient");
   $("dev-enabled").checked = isEdit ? !!device.isEnabled : true;
   updateEnabledSwitchText();
   $("dev-remark").value = isEdit ? (device.remark || "") : "";
@@ -1977,7 +1977,7 @@ async function handleDeviceFormSubmit(e) {
   const mainEqpId = $("dev-main-eqp-id").value.trim();
   const mainEqpName = $("dev-main-eqp-name").value.trim();
   const networkZone = $("dev-zone").value.trim() || "默认区域";
-  const protocolKey = $("dev-protocol").value || "Dahua.TcpClient";
+  const protocolKey = $("dev-protocol").value || "Generic.TcpClient";
   const host = $("dev-host").value.trim();
   const port = $("dev-port").valueAsNumber;
 

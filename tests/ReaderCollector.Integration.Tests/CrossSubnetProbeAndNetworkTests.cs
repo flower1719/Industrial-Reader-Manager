@@ -30,7 +30,7 @@ public sealed class CrossSubnetProbeAndNetworkTests
     [Fact]
     public async Task ProbeSingleDevice_AccuratelyClassifiesSuccess_ConnectionRefused_AndLocalBindFailed()
     {
-        await using var onlineServer = await VirtualDahuaServer.StartNewAsync();
+        await using var onlineServer = await VirtualTcpReaderServer.StartNewAsync();
         var closedPort = GetGuaranteedClosedLoopbackPort();
 
         await using var harness = await TestHostHarness.StartAsync();
@@ -122,8 +122,8 @@ public sealed class CrossSubnetProbeAndNetworkTests
     [Fact]
     public async Task ProbeBatch_FilteredByNetworkZone_ReturnsOnlyZoneDevicesWithAccurateStatuses()
     {
-        await using var onlineServerZoneA = await VirtualDahuaServer.StartNewAsync();
-        await using var onlineServerZoneB = await VirtualDahuaServer.StartNewAsync();
+        await using var onlineServerZoneA = await VirtualTcpReaderServer.StartNewAsync();
+        await using var onlineServerZoneB = await VirtualTcpReaderServer.StartNewAsync();
         var closedPort = GetGuaranteedClosedLoopbackPort();
 
         await using var harness = await TestHostHarness.StartAsync();

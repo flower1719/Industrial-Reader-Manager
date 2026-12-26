@@ -6,11 +6,11 @@ using System.Text;
 namespace ReaderCollector.Integration.Tests;
 
 /// <summary>
-/// Loopback TCP server emulating a Dahua smart code reader in TCP Server mode.
+/// Loopback TCP server emulating an industrial smart code reader in TCP Server mode.
 /// Supports sticky packets, fragmented sends, forced disconnect fault injection,
 /// same-port restart, and connection/disconnect tracking.
 /// </summary>
-public sealed class VirtualDahuaServer : IAsyncDisposable
+public sealed class VirtualTcpReaderServer : IAsyncDisposable
 {
     private readonly Lock _sync = new();
     private readonly List<ClientSession> _activeSessions = new();
@@ -42,9 +42,9 @@ public sealed class VirtualDahuaServer : IAsyncDisposable
         }
     }
 
-    public static async Task<VirtualDahuaServer> StartNewAsync()
+    public static async Task<VirtualTcpReaderServer> StartNewAsync()
     {
-        var server = new VirtualDahuaServer();
+        var server = new VirtualTcpReaderServer();
         await server.StartCoreAsync(requestedPort: 0).ConfigureAwait(false);
         return server;
     }
@@ -77,7 +77,7 @@ public sealed class VirtualDahuaServer : IAsyncDisposable
         }
 
         throw new InvalidOperationException(
-            $"Failed to restart VirtualDahuaServer on port {port}.",
+            $"Failed to restart VirtualTcpReaderServer on port {port}.",
             lastError);
     }
 
@@ -170,7 +170,7 @@ public sealed class VirtualDahuaServer : IAsyncDisposable
         }
 
         throw new TimeoutException(
-            $"VirtualDahuaServer on port {Port} did not reach >= {minTotalAccepted} accepted active client(s) within {timeout.TotalSeconds:F1}s (accepted={TotalAcceptedConnections}, active={ActiveClientCount}).");
+            $"VirtualTcpReaderServer on port {Port} did not reach >= {minTotalAccepted} accepted active client(s) within {timeout.TotalSeconds:F1}s (accepted={TotalAcceptedConnections}, active={ActiveClientCount}).");
     }
 
     public Task SendAsciiAsync(string text, CancellationToken ct = default) =>
@@ -182,7 +182,7 @@ public sealed class VirtualDahuaServer : IAsyncDisposable
         try
         {
             var socket = GetActiveSocket()
-                ?? throw new InvalidOperationException($"No connected client on VirtualDahuaServer port {Port}.");
+                ?? throw new InvalidOperationException($"No connected client on VirtualTcpReaderServer port {Port}.");
 
             var remaining = payload;
             while (!remaining.IsEmpty)

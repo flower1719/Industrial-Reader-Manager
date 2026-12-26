@@ -9,9 +9,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 using ReaderCollector.Protocol.Diagnostics;
 using ReaderCollector.Protocol.Framing;
 
-namespace ReaderCollector.Protocol.Dahua;
+namespace ReaderCollector.Protocol.Tcp;
 
-public sealed class DahuaTcpReaderClient : ICodeReaderClient
+public sealed class GenericTcpReaderClient : ICodeReaderClient
 {
     private const int InitialReconnectDelayMs = 1000;
     private static readonly char[] BarcodeTrimChars = ['\0', '\r', '\n', ' ', '\t'];
@@ -46,7 +46,7 @@ public sealed class DahuaTcpReaderClient : ICodeReaderClient
     private int _state = (int)ReaderConnectionState.Disconnected;
     private int _disposed;
 
-    public DahuaTcpReaderClient(DeviceProtocolOptions options, ILogger? logger = null)
+    public GenericTcpReaderClient(DeviceProtocolOptions options, ILogger? logger = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentException.ThrowIfNullOrWhiteSpace(options.DeviceId);

@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using ReaderCollector.Protocol.Dahua;
+using ReaderCollector.Protocol.Tcp;
 
 namespace ReaderCollector.Protocol;
 
@@ -18,8 +18,8 @@ public sealed class CodeReaderProtocolFactory : ICodeReaderProtocolFactory
         _factories = new Dictionary<string, Func<DeviceProtocolOptions, ICodeReaderClient>>(
             StringComparer.OrdinalIgnoreCase)
         {
-            [ProtocolKeys.DahuaTcpClient] = options =>
-                new DahuaTcpReaderClient(options, effectiveLoggerFactory.CreateLogger<DahuaTcpReaderClient>())
+            [ProtocolKeys.GenericTcpClient] = options =>
+                new GenericTcpReaderClient(options, effectiveLoggerFactory.CreateLogger<GenericTcpReaderClient>())
         };
 
         if (registrations is not null)

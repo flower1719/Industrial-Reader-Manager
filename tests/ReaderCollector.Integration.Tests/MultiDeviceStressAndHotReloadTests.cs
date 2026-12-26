@@ -13,23 +13,23 @@ namespace ReaderCollector.Integration.Tests;
 public sealed class MultiDeviceStressAndHotReloadTests
 {
     [Fact]
-    public async Task FiftyVirtualDahuaReaders_WithFaultInjectionAndRecovery_ZeroLostBarcodes()
+    public async Task FiftyVirtualTcpReaders_WithFaultInjectionAndRecovery_ZeroLostBarcodes()
     {
         const int totalDevices = 50;
         string[] zones = ["测试区A-192.0.2.x", "测试区B-198.51.100.x", "测试区C-NAT"];
         int[] faultIndices = [0, 10, 20, 30, 40];
         var faultIndexSet = faultIndices.ToHashSet();
 
-        var servers = new VirtualDahuaServer[totalDevices];
+        var servers = new VirtualTcpReaderServer[totalDevices];
         var deviceIds = new string[totalDevices];
         var deviceZones = new string[totalDevices];
 
         try
         {
-            // 1. Spin up 50 real loopback TCP virtual Dahua reader servers across 3 network zones.
+            // 1. Spin up 50 real loopback TCP virtual reader servers across 3 network zones.
             for (var i = 0; i < totalDevices; i++)
             {
-                servers[i] = await VirtualDahuaServer.StartNewAsync();
+                servers[i] = await VirtualTcpReaderServer.StartNewAsync();
                 deviceIds[i] = $"DH_{i + 1:D2}";
                 deviceZones[i] = zones[i % zones.Length];
             }
@@ -44,9 +44,9 @@ public sealed class MultiDeviceStressAndHotReloadTests
                 importModels.Add(new DeviceUpsertModel
                 {
                     DeviceId = deviceIds[i],
-                    DeviceName = $"大华读码器-{i + 1:D2}",
+                    DeviceName = $"工业读码器-{i + 1:D2}",
                     NetworkZone = deviceZones[i],
-                    ProtocolKey = ProtocolKeys.DahuaTcpClient,
+                    ProtocolKey = ProtocolKeys.GenericTcpClient,
                     Host = "127.0.0.1",
                     Port = servers[i].Port,
                     IsEnabled = true,
@@ -84,7 +84,7 @@ public sealed class MultiDeviceStressAndHotReloadTests
                            snapshots.All(static s => s.State == ReaderConnectionState.Connected);
                 },
                 TimeSpan.FromSeconds(15),
-                failureMessage: "Not all 50 virtual Dahua readers reached Connected state.");
+                failureMessage: "Not all 50 virtual readers reached Connected state.");
 
             // Track every single expected OK barcode (DeviceId -> HashSet<string>) and expected NoRead count.
             var expectedOkBarcodes = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
@@ -303,8 +303,8 @@ public sealed class MultiDeviceStressAndHotReloadTests
     [Fact]
     public async Task SingleDeviceHotReload_UpdatesTargetWithoutDisconnectingOtherDevice()
     {
-        await using var serverA = await VirtualDahuaServer.StartNewAsync();
-        await using var serverB = await VirtualDahuaServer.StartNewAsync();
+        await using var serverA = await VirtualTcpReaderServer.StartNewAsync();
+        await using var serverB = await VirtualTcpReaderServer.StartNewAsync();
         await using var harness = await TestHostHarness.StartAsync();
         await harness.InitializeAuthAsync();
 
@@ -417,7 +417,7 @@ public sealed class MultiDeviceStressAndHotReloadTests
     [Fact]
     public async Task Deduplication_SuppressesRepeatedValidBarcodeWithinWindow_AndNeverDeduplicatesNoRead()
     {
-        await using var server = await VirtualDahuaServer.StartNewAsync();
+        await using var server = await VirtualTcpReaderServer.StartNewAsync();
         await using var harness = await TestHostHarness.StartAsync();
         await harness.InitializeAuthAsync();
 
@@ -490,7 +490,7 @@ public sealed class MultiDeviceStressAndHotReloadTests
     [Fact]
     public async Task SseLogStream_DeliversEventLogJsonWithBarcodeAndNonEmptyRawHex()
     {
-        await using var server = await VirtualDahuaServer.StartNewAsync();
+        await using var server = await VirtualTcpReaderServer.StartNewAsync();
         await using var harness = await TestHostHarness.StartAsync();
         await harness.InitializeAuthAsync();
 

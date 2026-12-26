@@ -1,12 +1,12 @@
-# 大华读码器设备管理平台
+# 工业读码器设备管理平台
 
 **ReaderCollector 1.3.9** · Windows x64 · .NET 10 Native AOT
 
-在一台采集主机上管理多台大华读码器，用浏览器查看设备状态、实时读码和历史记录。平台通过 TCP 主动连接读码器，在本地 SQLite 保存采集结果，也可以将追踪记录批量写入 SQL Server。
+在一台采集主机上管理多台工业读码器，用浏览器查看设备状态、实时读码和历史记录。平台通过 TCP 主动连接读码器，在本地 SQLite 保存采集结果，也可以将追踪记录批量写入 SQL Server。
 
-读码器需要以 **TCP 服务端** 模式输出条码文本。内置协议 `Dahua.TcpClient` 直接解析 TCP 字节流，无需安装大华相机 SDK。接入前请确认设备的输出模式、端口、字符编码和报文分隔符。
+支持以 **TCP 服务端** 模式输出条码文本的工业读码器（兼容大华等主流品牌设备）。内置通用协议 `Generic.TcpClient` 直接解析 TCP 字节流，无需安装厂商相机 SDK。接入前请确认设备的输出模式、端口、字符编码和报文分隔符。
 
-[下载 Windows x64 版](https://github.com/flower1719/Dahua-Reader-Manager/releases/download/v1.3.9/ReaderCollector-v1.3.9-win-x64.zip) · [更新说明和校验文件](https://github.com/flower1719/Dahua-Reader-Manager/releases/tag/v1.3.9) · [从源码构建](#从源码构建)
+[下载 Windows x64 版](https://github.com/flower1719/Industrial-Reader-Manager/releases/download/v1.3.9/ReaderCollector-v1.3.9-win-x64.zip) · [更新说明和校验文件](https://github.com/flower1719/Industrial-Reader-Manager/releases/tag/v1.3.9) · [从源码构建](#从源码构建)
 
 ![设备卡片视图，展示六台本机模拟读码器的状态和模拟条码](preview.png)
 
@@ -96,3 +96,8 @@ pwsh -NoProfile -File ./Build-Release.ps1
 | [ReaderCollector.Application](src/ReaderCollector.Application) | 设备会话、配置热更新、采集与去重、实时日志推送、批量入库调度和失败补传。 |
 | [ReaderCollector.Infrastructure](src/ReaderCollector.Infrastructure) | SQLite 持久化、SQL Server 写入、配置快照、滚动日志和磁盘暂存。 |
 | [tests](tests) | xUnit 协议测试与集成测试，使用虚拟读码器覆盖粘包、分片、断线重连、多设备并发、去重和故障恢复等场景。 |
+
+## 开源许可与免责声明
+
+- 本项目源码基于 [MIT License](LICENSE) 开源；二进制分发包中附带的第三方组件（含 `Microsoft.Data.SqlClient.SNI.dll` 与 `SQLitePCLRaw` 等）仍适用 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) 中各自对应的许可条款。
+- 本项目为独立开发的第三方通用 TCP 工业读码器采集与管理工具，与浙江大华技术股份有限公司及其关联公司（含浙江华睿科技有限公司）以及其他硬件厂商无任何官方合作、授权或隶属关系。文中提及的厂商或品牌名称仅用于客观说明设备兼容性。

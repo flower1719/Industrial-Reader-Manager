@@ -1,4 +1,4 @@
-#requires -Version 7.4
+﻿#requires -Version 7.4
 <# 使用独立数据目录及本机回环端口，验证发布包，不读取现场 appsettings、设备或数据库。
    pwsh -NoProfile -File tests/Smoke-PublishedHost.ps1 -PublishDirectory publish/win-x64-v1.3.9 #>
 param([Parameter(Mandatory)][string]$PublishDirectory)
@@ -116,7 +116,7 @@ try {
 
     $listener.Start()
     $device = @{
-        deviceId = 'SMOKE01'; deviceName = 'Loopback'; protocolKey = 'Dahua.TcpClient'
+        deviceId = 'SMOKE01'; deviceName = 'Loopback'; protocolKey = 'Generic.TcpClient'
         host = '127.0.0.1'; port = $listener.LocalEndpoint.Port; isEnabled = $true
         dedupWindowSeconds = -1; tailDelimiter = '\r\n'; encodingName = 'ASCII'
         noReadTokens = 'NoRead,NR'; ignoreNoRead = $true

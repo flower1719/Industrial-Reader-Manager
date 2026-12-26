@@ -2,13 +2,13 @@ namespace ReaderCollector.Protocol;
 
 public static class ProtocolKeys
 {
-    public const string DahuaTcpClient = "Dahua.TcpClient";
+    public const string GenericTcpClient = "Generic.TcpClient";
 }
 
 public sealed record DeviceProtocolOptions
 {
     public required string DeviceId { get; init; }
-    public string ProtocolKey { get; init; } = ProtocolKeys.DahuaTcpClient;
+    public string ProtocolKey { get; init; } = ProtocolKeys.GenericTcpClient;
     public required string Host { get; init; }
     public int Port { get; init; } = 4321;
     public string? LocalBindAddress { get; init; }

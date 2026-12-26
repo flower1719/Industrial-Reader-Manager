@@ -16,7 +16,7 @@ public sealed class DeviceConnectionTimeTests
     [Fact]
     public async Task NeverConnected_AndFailedInitialAttempts_HaveNoConnectionHistory()
     {
-        await using var server = await VirtualDahuaServer.StartNewAsync();
+        await using var server = await VirtualTcpReaderServer.StartNewAsync();
         await server.StopAndDropClientsAsync();
         await using var host = await TestHostHarness.StartAsync();
         await host.InitializeAuthAsync();
@@ -41,7 +41,7 @@ public sealed class DeviceConnectionTimeTests
     [Fact]
     public async Task UnexpectedDrop_RecordsOneTimeThroughRetries_AndRetainsItOnRecovery()
     {
-        await using var server = await VirtualDahuaServer.StartNewAsync();
+        await using var server = await VirtualTcpReaderServer.StartNewAsync();
         using var retries = new FailedConnectionMonitor();
         await using var host = await TestHostHarness.StartAsync(builder => builder.Logging.AddProvider(retries));
         await host.InitializeAuthAsync();
@@ -79,7 +79,7 @@ public sealed class DeviceConnectionTimeTests
     [Fact]
     public async Task OperatorReconnectAndDisable_DoNotRecordAnOutage()
     {
-        await using var server = await VirtualDahuaServer.StartNewAsync();
+        await using var server = await VirtualTcpReaderServer.StartNewAsync();
         await using var host = await TestHostHarness.StartAsync();
         await host.InitializeAuthAsync();
         await CreateAsync(host, server);
@@ -100,7 +100,7 @@ public sealed class DeviceConnectionTimeTests
     [Fact]
     public async Task HostRestart_PreservesHistory_AndReusingDeletedIdStartsFresh()
     {
-        await using var server = await VirtualDahuaServer.StartNewAsync();
+        await using var server = await VirtualTcpReaderServer.StartNewAsync();
         var accessKey = Guid.NewGuid().ToString("N");
         var root = Path.Combine(Path.GetTempPath(), $"rc-time-{Guid.NewGuid():N}");
         try
@@ -145,7 +145,7 @@ public sealed class DeviceConnectionTimeTests
         }
     }
 
-    private static async Task CreateAsync(TestHostHarness host, VirtualDahuaServer server, bool enabled = true)
+    private static async Task CreateAsync(TestHostHarness host, VirtualTcpReaderServer server, bool enabled = true)
     {
         using var response = await host.PostJsonAsync("/api/devices", new DeviceUpsertModel
         {

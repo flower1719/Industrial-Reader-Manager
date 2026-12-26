@@ -7,7 +7,7 @@ public sealed record DeviceUpsertModel
     public string DeviceId { get; init; } = string.Empty;
     public string DeviceName { get; init; } = string.Empty;
     public string NetworkZone { get; init; } = "默认区域";
-    public string ProtocolKey { get; init; } = ProtocolKeys.DahuaTcpClient;
+    public string ProtocolKey { get; init; } = ProtocolKeys.GenericTcpClient;
     public string Host { get; init; } = string.Empty;
     public int Port { get; init; } = 4321;
     public string LocalBindIp { get; init; } = string.Empty;

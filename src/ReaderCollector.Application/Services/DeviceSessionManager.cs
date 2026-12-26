@@ -1236,7 +1236,7 @@ public sealed class DeviceSessionManager : IDeviceManagementService, IHostedServ
         }
 
         var requestedProtocol = string.IsNullOrWhiteSpace(model.ProtocolKey)
-            ? ProtocolKeys.DahuaTcpClient
+            ? ProtocolKeys.GenericTcpClient
             : model.ProtocolKey.Trim();
         var canonicalProtocol = ResolveSupportedProtocol(requestedProtocol);
         if (canonicalProtocol is null)

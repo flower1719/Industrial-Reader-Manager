@@ -15,7 +15,7 @@ public sealed class FallbackAndLogIoTests
     [Fact]
     public async Task DatabaseReadOnlyOutage_SpoolsToJsonlFallback_AndIdempotentlyReplaysOnRecovery()
     {
-        await using var server = await VirtualDahuaServer.StartNewAsync();
+        await using var server = await VirtualTcpReaderServer.StartNewAsync();
         await using var harness = await TestHostHarness.StartAsync(builder =>
         {
             builder.Services.Configure<CollectorOptions>(options =>

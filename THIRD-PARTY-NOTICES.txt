@@ -1,4 +1,4 @@
-大华读码器设备管理平台 1.3.9  |  ReaderCollector  |  Windows x64
+工业读码器设备管理平台 1.3.9  |  ReaderCollector  |  Windows x64
 第三方组件许可与致谢  /  Third-party licenses and notices
 
 本文件列出 Windows x64 Native AOT 发布所用的运行时和 NuGet 依赖。

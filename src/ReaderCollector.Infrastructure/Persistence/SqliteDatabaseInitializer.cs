@@ -27,7 +27,7 @@ public sealed class SqliteDatabaseInitializer : IDatabaseInitializer
             device_id            TEXT PRIMARY KEY,
             device_name          TEXT NOT NULL,
             network_zone         TEXT NOT NULL DEFAULT '默认区域',
-            protocol_key         TEXT NOT NULL DEFAULT 'Dahua.TcpClient',
+            protocol_key         TEXT NOT NULL DEFAULT 'Generic.TcpClient',
             host                 TEXT NOT NULL,
             port                 INTEGER NOT NULL DEFAULT 4321,
             local_bind_ip        TEXT NOT NULL DEFAULT '',

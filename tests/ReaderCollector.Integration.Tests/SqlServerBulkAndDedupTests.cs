@@ -228,7 +228,7 @@ public sealed class SqlServerBulkAndDedupTests
     public async Task BulkBatchIngestion_BatchesValidBarcodesWithExactTenColumnMapping_AndExcludesNoRead()
     {
         var spySink = new SpyExternalTraceSink();
-        await using var server = await VirtualDahuaServer.StartNewAsync();
+        await using var server = await VirtualTcpReaderServer.StartNewAsync();
         await using var harness = await TestHostHarness.StartAsync(builder =>
         {
             builder.Services.Configure<SqlServerSinkOptions>(options =>
@@ -354,8 +354,8 @@ public sealed class SqlServerBulkAndDedupTests
     [Fact]
     public async Task IgnoreNoRead_FiltersOnlySelectedReaderBeforeStatisticsLogsSseAndBothDatabases()
     {
-        await using var continuous = await VirtualDahuaServer.StartNewAsync();
-        await using var triggered = await VirtualDahuaServer.StartNewAsync();
+        await using var continuous = await VirtualTcpReaderServer.StartNewAsync();
+        await using var triggered = await VirtualTcpReaderServer.StartNewAsync();
         var sink = new SpyExternalTraceSink();
         await using var harness = await TestHostHarness.StartAsync(builder =>
         {
@@ -440,7 +440,7 @@ public sealed class SqlServerBulkAndDedupTests
     [Fact]
     public async Task IgnoreNoRead_HotSwitchAndExportImportRetainTheSameTcpConnection()
     {
-        await using var server = await VirtualDahuaServer.StartNewAsync();
+        await using var server = await VirtualTcpReaderServer.StartNewAsync();
         await using var harness = await TestHostHarness.StartAsync();
         await harness.InitializeAuthAsync();
         var legacyJson = $$"""
@@ -504,7 +504,7 @@ public sealed class SqlServerBulkAndDedupTests
     public async Task SlidingWindowDedup_InterleavedABA_SuppressesWithinWindowAndAcceptsAfterExpiry()
     {
         var spySink = new SpyExternalTraceSink();
-        await using var server = await VirtualDahuaServer.StartNewAsync();
+        await using var server = await VirtualTcpReaderServer.StartNewAsync();
         await using var harness = await TestHostHarness.StartAsync(builder =>
         {
             builder.Services.Configure<SqlServerSinkOptions>(options =>
@@ -603,8 +603,8 @@ public sealed class SqlServerBulkAndDedupTests
     public async Task SlidingWindowDedup_CrossDeviceIsolation_AcceptsSamePanelOnTwoReadersSimultaneously()
     {
         var spySink = new SpyExternalTraceSink();
-        await using var server1 = await VirtualDahuaServer.StartNewAsync();
-        await using var server2 = await VirtualDahuaServer.StartNewAsync();
+        await using var server1 = await VirtualTcpReaderServer.StartNewAsync();
+        await using var server2 = await VirtualTcpReaderServer.StartNewAsync();
         await using var harness = await TestHostHarness.StartAsync(builder =>
         {
             builder.Services.Configure<SqlServerSinkOptions>(options =>
@@ -695,8 +695,8 @@ public sealed class SqlServerBulkAndDedupTests
     [Fact]
     public async Task SlidingWindowDedup_GlobalDefaultVsPerDeviceOverride_RespectsMinusOneAndZero()
     {
-        await using var serverA = await VirtualDahuaServer.StartNewAsync();
-        await using var serverB = await VirtualDahuaServer.StartNewAsync();
+        await using var serverA = await VirtualTcpReaderServer.StartNewAsync();
+        await using var serverB = await VirtualTcpReaderServer.StartNewAsync();
         await using var harness = await TestHostHarness.StartAsync(
             extraArgs: ["--Collector:IngestDedupWindowSeconds=30"]);
 
@@ -789,7 +789,7 @@ public sealed class SqlServerBulkAndDedupTests
         var spySink = new SpyExternalTraceSink();
         spySink.SetOutage("Simulated SQL Server network outage");
 
-        await using var server = await VirtualDahuaServer.StartNewAsync();
+        await using var server = await VirtualTcpReaderServer.StartNewAsync();
         await using var harness = await TestHostHarness.StartAsync(builder =>
         {
             builder.Services.Configure<SqlServerSinkOptions>(options =>
@@ -989,7 +989,7 @@ public sealed class SqlServerBulkAndDedupTests
                         device_id          TEXT PRIMARY KEY,
                         device_name        TEXT NOT NULL,
                         network_zone       TEXT NOT NULL DEFAULT '默认区域',
-                        protocol_key       TEXT NOT NULL DEFAULT 'Dahua.TcpClient',
+                        protocol_key       TEXT NOT NULL DEFAULT 'Generic.TcpClient',
                         host               TEXT NOT NULL,
                         port               INTEGER NOT NULL DEFAULT 4321,
                         local_bind_ip      TEXT NOT NULL DEFAULT '',
@@ -1024,7 +1024,7 @@ public sealed class SqlServerBulkAndDedupTests
                         encoding_name, no_read_tokens, frame_timeout_ms, dedup_window_ms,
                         keepalive_time_ms, keepalive_intv_ms, max_reconnect_ms, remark, created_at, updated_at
                     ) VALUES (
-                        'LEGACY_DEV_01', '旧版测试区A读码器', '测试区A-192.0.2.x', 'Dahua.TcpClient', '192.0.2.25', 4321,
+                        'LEGACY_DEV_01', '旧版测试区A读码器', '测试区A-192.0.2.x', 'Generic.TcpClient', '192.0.2.25', 4321,
                         '', 1, 5000, '', '\r\n',
                         'ASCII', 'NoRead', 50, 0,
                         15000, 5000, 10000, 'V1 legacy row',

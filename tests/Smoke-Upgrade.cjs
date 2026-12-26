@@ -135,7 +135,7 @@ async function main() {
     const credentials = { accessKey: randomUUID() };
     const device = {
       deviceId: "UPGRADE_LOCAL", deviceName: "升级回环模拟", networkZone: "本机测试区",
-      protocolKey: "Dahua.TcpClient", host: loopback, port: server.address().port,
+      protocolKey: "Generic.TcpClient", host: loopback, port: server.address().port,
       tailDelimiter: "\\r\\n", encodingName: "ASCII", frameTimeoutMs: 50,
       dedupWindowSeconds: 75, ignoreNoRead: true, noReadTokens: "NoRead,NR",
       traceType: "TrackOut", mainEqpId: "LOCAL01", remark: "升级前写入"

@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="stars">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>读码器采集控制台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 7.5C4.8 11.2 4.8 24.8 9.5 28.5M26.5 7.5C31.2 11.2 31.2 24.8 26.5 28.5' stroke='%2338bdf8' stroke-width='2.4'/%3E%3Cpath d='M12.5 13.5v9M16 9.5v17M19.5 12v12M23 10.5v15' stroke='%232563eb' stroke-width='2.1'/%3E%3Cpath d='M4 18h23.5' stroke='%23f59e0b' stroke-width='2.2'/%3E%3Cpath d='M30 14.3c.35 2.45.85 3.15 3.3 3.7-2.45.55-2.95 1.25-3.3 3.7-.35-2.45-.85-3.15-3.3-3.7 2.45-.55 2.95-1.25 3.3-3.7Z' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="scanner" viewBox="0 0 36 36">
+      <path d="M9.5 7.5C4.8 11.2 4.8 24.8 9.5 28.5M26.5 7.5C31.2 11.2 31.2 24.8 26.5 28.5" stroke-width="2.1"/>
+      <path d="M12.5 13.5v9M23 10.5v15" stroke-width="2"/>
+      <path d="M16 9.5v17" stroke-width="2.35"/>
+      <path d="M19.5 12v12" stroke-width="1.5" opacity=".82"/>
+      <g class="scan-line">
+        <path d="M4 18h23.5" stroke="var(--scan-beam, #ffd180)" stroke-width="2.05"/>
+        <path d="M30 14.3c.35 2.45.85 3.15 3.3 3.7-2.45.55-2.95 1.25-3.3 3.7-.35-2.45-.85-3.15-3.3-3.7 2.45-.55 2.95-1.25 3.3-3.7Z" fill="var(--scan-beam, #ffd180)" stroke="none"/>
+      </g>
+    </symbol>
+    <symbol id="scan-card" viewBox="0 0 200 128">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M45 39C31 54 31 74 45 89M155 39C169 54 169 74 155 89" stroke="#a6c8fa" stroke-width="1.6" opacity=".55"/>
+        <path d="M56 28C37 47 37 81 56 100M144 28C163 47 163 81 144 100" stroke="#457deb" stroke-width="3.2"/>
+        <path d="M30 34l18 11m122-13l-18 12m-126 42l20-7m128 11l-20-9" stroke="#9ec2fa" stroke-width="1.2" opacity=".55"/>
+        <circle cx="30" cy="34" r="2.6" fill="#7aaef7"/>
+        <circle cx="170" cy="32" r="2.2" fill="#9bc2fb"/>
+        <circle cx="26" cy="86" r="2" stroke="#7aaef7" stroke-width="1.6"/>
+        <circle cx="174" cy="90" r="2.4" fill="#6ca2f5"/>
+        <path d="M100 12c.4 3.4.9 4 4.2 4.5-3.3.5-3.8 1.1-4.2 4.5-.4-3.4-.9-4-4.2-4.5 3.3-.5 3.8-1.1 4.2-4.5Z" fill="#7fb5fa"/>
+        <path d="M71 49v30M91 40v48M111 43v42M130 48v32" stroke="#3c6fd9" stroke-width="3.6"/>
+        <path d="M80.5 44v40M101 47v34M120.5 38v52" stroke="#79a7f5" stroke-width="2.4"/>
+        <g class="scan-line">
+          <path d="M28 64h132" stroke="#5ad6e6" stroke-width="8" opacity=".24"/>
+          <path d="M30 64h128" stroke="#13b2a5" stroke-width="2.6"/>
+          <path d="M164 56c.6 5.2 1.4 6.2 6.5 8-5.1 1.8-5.9 2.8-6.5 8-.6-5.2-1.4-6.2-6.5-8 5.1-1.8 5.9-2.8 6.5-8Z" fill="#22c5c8"/>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="sparkles" viewBox="0 0 24 24">
+      <path d="M10.5 3.5c.85 5.9 1.65 6.8 7.5 7.7-5.85.9-6.65 1.8-7.5 7.7-.85-5.9-1.65-6.8-7.5-7.7 5.85-.9 6.65-1.8 7.5-7.7Z"/>
+      <path d="M18.8 3.2c.25 1.6.55 1.9 2.2 2.2-1.65.3-1.95.6-2.2 2.2-.25-1.6-.55-1.9-2.2-2.2 1.65-.3 1.95-.6 2.2-2.2Z" fill="currentColor" stroke="none"/>
+      <circle cx="18.2" cy="17.8" r="1.35" fill="currentColor" stroke="none"/>
+    </symbol>
+  </svg>
+  <div class="sky-scene" aria-hidden="true">
+    <canvas id="sky-canvas"></canvas>
+    <i class="star-twinkle"></i>
+    <i class="star-twinkle star-twinkle-b"></i>
+    <i class="meteor"></i>
+    <i class="meteor meteor-second"></i>
+    <i class="meteor meteor-third"></i>
+    <i class="sirius"></i>
+  </div>
+  <!-- ==================== View 1: Auth Gate ==================== -->
+  <section id="auth-view" class="auth-screen hidden" aria-label="密钥验证">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-glyph brand-glyph-lg" aria-hidden="true">
+          <svg class="icon" width="32" height="32"><use href="#scanner"/></svg>
+        </span>
+        <div>
+          <h1 class="auth-title">读码器采集控制台</h1>
+          <div id="auth-mode-badge" class="auth-mode-label">密钥验证</div>
+        </div>
+      </div>
+
+      <div id="auth-alert" class="alert hidden" role="alert"></div>
+
+      <!-- 首次初始化 (initialized === false) -->
+      <form id="auth-init-form" class="auth-form hidden" novalidate>
+        <div class="form-field">
+          <label for="init-key-input">访问密钥</label>
+          <div class="password-wrap">
+            <input id="init-key-input" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="6" placeholder="设置至少 6 位的访问密钥" required />
+            <button type="button" class="icon-toggle" data-toggle-password="init-key-input" aria-label="显示或隐藏密钥">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+                <circle cx="12" cy="12" r="2.8" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="init-key-confirm">确认密钥</label>
+          <div class="password-wrap">
+            <input id="init-key-confirm" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" minlength="6" placeholder="确认访问密钥" required />
+            <button type="button" class="icon-toggle" data-toggle-password="init-key-confirm" aria-label="显示或隐藏确认密钥">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+                <circle cx="12" cy="12" r="2.8" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button id="init-submit-btn" type="submit" class="btn btn-primary btn-block btn-lg">初始化并进入</button>
+      </form>
+
+      <!-- 常规校验 (initialized === true) -->
+      <form id="auth-login-form" class="auth-form hidden" novalidate>
+        <div class="form-field">
+          <label for="login-key-input">访问密钥</label>
+          <div class="password-wrap">
+            <input id="login-key-input" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="输入访问密钥" required />
+            <button type="button" class="icon-toggle" data-toggle-password="login-key-input" aria-label="显示或隐藏密钥">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+                <circle cx="12" cy="12" r="2.8" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button id="login-submit-btn" type="submit" class="btn btn-primary btn-block btn-lg">验证进入</button>
+      </form>
+
+      <div id="auth-health-footer" class="auth-footer">
+        <span class="muted">检测服务状态...</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Main App Shell ==================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-inline">
+          <span class="brand-glyph" aria-hidden="true">
+            <svg class="icon" width="27" height="27"><use href="#scanner"/></svg>
+          </span>
+          <span class="brand-text">读码器控制台</span>
+        </div>
+
+        <nav class="main-nav" aria-label="主导航">
+          <button type="button" class="nav-tab active" data-nav="devices">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.9 7.6 6.9 15.4m6.2-7.8 4 7.8m-9 2.1h7.8"/><circle cx="12" cy="5.5" r="2.2"/><circle cx="5.8" cy="17.5" r="2.2"/><circle cx="18.2" cy="17.5" r="2.2"/></svg>
+            <span>设备管理</span>
+            <span id="nav-device-count" class="nav-count mono">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-nav="logs">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7.5 4.5 4.5L4 16.5M11.5 8.2h8.5m-8.5 4.3c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0m-9 4.3h6.2"/></svg>
+            <span>设备日志</span>
+            <span id="nav-sse-dot" class="live-dot hidden" title="实时流在线"></span>
+          </button>
+          <button type="button" class="nav-tab" data-nav="database">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 5.2c3-1.8 6.6-1.8 9.6 0M4.5 8.2c4.8 3.1 10.2 3.1 15 0M4.5 13c4.8 3.1 10.2 3.1 15 0M4.5 17.8c4.8 3.1 10.2 3.1 15 0"/></svg>
+            <span>数据库配置</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-theme" type="button" class="btn btn-sm btn-ghost" aria-pressed="true" aria-label="星空特效" title="切换为简洁浅色">
+          <svg class="icon" aria-hidden="true"><use href="#sparkles"/></svg>
+          <span>星空</span>
+        </button>
+        <button id="health-pill-btn" type="button" class="health-pill" title="系统健康详情">
+          <span id="health-dot" class="status-dot dot-ok"></span>
+          <span id="health-summary-text" class="health-pill-text">检测中...</span>
+        </button>
+
+        <div class="topbar-divider" aria-hidden="true"></div>
+
+        <button id="btn-open-change-key" type="button" class="btn btn-ghost btn-sm">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4a4.5 4.5 0 1 1-3.2 7.7L4 20m2.6-2.6 2.3 2.3m.5-5.1 2 2"/></svg>修改密钥
+        </button>
+        <button id="btn-logout" type="button" class="btn btn-ghost btn-sm">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 5.4a7.5 7.5 0 1 0 0 13.2M11 12h9.5m-3.8-3.8L20.5 12l-3.8 3.8"/></svg>退出
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== View 2: 设备管理 ==================== -->
+      <section id="devices-view" class="view-section" aria-label="设备管理">
+        <!-- KPI Metric Strip -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">设备总数</span>
+            <svg class="icon metric-icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.5 16.2A11.2 11.2 0 0 1 11.8 5.2M23.5 13.5A11.2 11.2 0 0 1 14 24.5" opacity=".42"/><path d="M14 10.3 8.7 18m8.1-7.5 3.5 6.4m-10.7 2.7 9.6-.6"/><circle cx="15.5" cy="8.2" r="2.5"/><circle cx="7.4" cy="19.8" r="2.2"/><circle cx="21.4" cy="18.8" r="2.2"/></svg>
+            <div id="kpi-total" class="kpi-value mono">0</div>
+            <div id="kpi-total-sub" class="kpi-sub">启用 0 · 停用 0</div>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">在线设备</span>
+            <svg class="icon metric-icon text-green" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.5 10.6a14.2 14.2 0 0 1 19 0"/><path d="M7.45 13.9a9.8 9.8 0 0 1 13.1 0"/><path d="M10.4 17.2a5.4 5.4 0 0 1 7.2 0"/><circle cx="14" cy="21.2" r="2.2" fill="currentColor" stroke="none"/></svg>
+            <div id="kpi-online" class="kpi-value mono text-green">0</div>
+            <div id="kpi-online-sub" class="kpi-sub">在线率 0.0%</div>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">异常设备</span>
+            <svg class="icon metric-icon text-amber" viewBox="0 0 28 28" aria-hidden="true"><path d="M15.8 4.4 8.2 14.6h6.2l-2.2 9"/><path d="M5.6 10.2a9.8 9.8 0 0 1 3.4-4.3m13.4 11.3a9.8 9.8 0 0 1-3.2 4.5" opacity=".46"/><circle cx="21.4" cy="7.6" r="2" fill="currentColor" stroke="none"/></svg>
+            <div id="kpi-abnormal" class="kpi-value mono text-amber">0</div>
+            <div id="kpi-abnormal-sub" class="kpi-sub">故障 0 · 重连 0 · 连接中 0</div>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">今日采码</span>
+            <svg class="icon metric-icon text-accent" viewBox="0 0 28 28" aria-hidden="true"><path d="M5.5 10v8M9.5 7v14M13.5 9v10M17.5 6.5v15M21.5 9.5v9"/><path d="M3 16.2Q13.5 11.8 22.8 14.6" stroke-width="1.9"/><path d="M24.2 11.4c.3 1.8.7 2.4 2.5 2.8-1.8.4-2.2 1-2.5 2.8-.3-1.8-.7-2.4-2.5-2.8 1.8-.4 2.2-1 2.5-2.8Z" fill="currentColor" stroke="none"/></svg>
+            <div id="kpi-barcodes" class="kpi-value mono text-accent">0</div>
+            <div id="kpi-barcodes-sub" class="kpi-sub">OK 0 · NR 0 · --</div>
+          </div>
+        </div>
+
+        <!-- Device list and cards -->
+        <div class="panel device-panel">
+          <div class="list-heading">
+            <div class="toolbar-group">
+              <h1 class="panel-heading" id="devices-heading">设备列表</h1>
+              <span id="devices-footer-info" class="muted">共 0 台设备</span>
+            </div>
+            <div class="toolbar-group device-sync">
+              <span id="devices-live-sync-hint" class="muted"></span>
+              <button id="btn-refresh-devices" type="button" class="btn btn-ghost btn-sm">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.5 8.5 0 1 0-.5 6M20 4v6h-6"/></svg>刷新
+              </button>
+            </div>
+            <div class="device-layout" role="group" aria-label="设备展示方式">
+              <button id="view-list" type="button" aria-controls="devices-table" aria-pressed="true">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6h12M8.5 12h10.5M8.5 18h12"/><circle cx="4.2" cy="6" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.2" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.2" cy="18" r="1.15" fill="currentColor" stroke="none"/></svg>列表
+              </button>
+              <button id="view-cards" type="button" aria-controls="devices-cards" aria-pressed="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 4.4 3.1 3.1-3.1 3.1-3.1-3.1Zm9 0 3.1 3.1-3.1 3.1-3.1-3.1Zm-9 9 3.1 3.1-3.1 3.1-3.1-3.1Zm9 0 3.1 3.1-3.1 3.1-3.1-3.1Z"/></svg>卡片
+              </button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-group device-filters">
+              <label class="search-wrap">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <input id="filter-device-search" type="search" class="control control-sm search-input" aria-label="搜索设备" placeholder="搜索设备、主设备或 IP" />
+              </label>
+              <select id="filter-device-zone" class="control control-sm" aria-label="按区域筛选">
+                <option value="">全部区域</option>
+              </select>
+              <select id="filter-device-state" class="control control-sm" aria-label="按状态筛选">
+                <option value="">全部状态</option>
+                <option value="Connected">在线</option>
+                <option value="Connecting">连接中</option>
+                <option value="Reconnecting">重连中</option>
+                <option value="Faulted">故障</option>
+                <option value="Disconnected">已断开</option>
+                <option value="Disabled">已停用</option>
+              </select>
+            </div>
+
+            <div class="toolbar-group device-actions">
+              <button id="btn-batch-probe" type="button" class="btn btn-default btn-sm">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4.2l2.6-7.5 4.2 15 2.8-7.5h5.2"/></svg>批量探测
+              </button>
+              <button id="btn-import-devices" type="button" class="btn btn-default btn-sm">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5V4m-4.5 4.5L12 4l4.5 4.5M4.2 16.5c4.5 3.6 11.1 3.6 15.6 0"/></svg>导入
+              </button>
+              <button id="btn-export-devices" type="button" class="btn btn-default btn-sm">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11.5m-4.5-4.5L12 15.5 16.5 11M4.2 16.5c4.5 3.6 11.1 3.6 15.6 0"/></svg>导出
+              </button>
+              <button id="btn-add-device" type="button" class="btn btn-primary btn-sm">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>新增设备
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="devices-list">
+            <table class="data-table" id="devices-table">
+              <thead>
+                <tr>
+                  <th>设备编号 / 名称</th>
+                  <th>区域 / 协议</th>
+                  <th>目标地址 / 出口网卡</th>
+                  <th>连接状态</th>
+                  <th>最近条码</th>
+                  <th class="col-right" title="OK 为有效读码，NR 为未读到条码">今日 OK / NR</th>
+                  <th class="col-right">读码率</th>
+                  <th class="col-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="devices-tbody">
+                <tr>
+                  <td colspan="8" class="empty-cell">正在加载设备…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="devices-cards" class="device-cards hidden" role="region" aria-labelledby="devices-heading"></div>
+        </div>
+      </section>
+
+      <!-- ==================== View 3: 设备日志 ==================== -->
+      <section id="logs-view" class="view-section hidden">
+        <div class="subtab-bar" role="tablist" aria-label="日志子模块">
+          <button type="button" class="subtab active" data-log-tab="live" role="tab" aria-selected="true">实时日志流</button>
+          <button type="button" class="subtab" data-log-tab="history" role="tab" aria-selected="false">历史检索</button>
+          <button type="button" class="subtab" data-log-tab="files" role="tab" aria-selected="false">本地文件</button>
+        </div>
+
+        <!-- Sub-tab 3.1: 实时日志流 (SSE) -->
+        <div id="log-tab-live" class="panel">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <label class="inline-label" for="live-device-filter">设备</label>
+              <select id="live-device-filter" class="control control-sm">
+                <option value="">全部设备</option>
+              </select>
+              <button id="btn-live-pause" type="button" class="btn btn-default btn-sm">
+                <span id="live-pause-text">暂停</span>
+              </button>
+              <button id="btn-live-clear" type="button" class="btn btn-default btn-sm">清空</button>
+              <label class="checkbox-inline">
+                <input id="live-show-hex" type="checkbox" />
+                <span>HEX</span>
+              </label>
+            </div>
+            <div class="toolbar-group">
+              <span id="live-sse-status" class="sse-pill sse-connecting">
+                <span class="status-dot dot-connecting"></span>
+                <span>连接中</span>
+              </span>
+              <span id="live-buffer-counter" class="counter-pill mono">0 / 500</span>
+            </div>
+          </div>
+
+          <div id="live-terminal" class="terminal-wrap" aria-live="polite">
+            <div class="terminal-head">
+              <span class="term-col-time">时间</span>
+              <span class="term-col-tag">类型</span>
+              <span class="term-col-dev">设备 / 区域</span>
+              <span class="term-col-msg">条码 / 详情</span>
+            </div>
+            <div id="live-log-body" class="terminal-body">
+              <div class="terminal-empty">等待实时数据...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tab 3.2: 历史检索 -->
+        <div id="log-tab-history" class="panel hidden">
+          <div class="history-header">
+            <div class="segmented" role="group" aria-label="历史日志类型">
+              <button type="button" class="seg-btn active" data-history-mode="barcodes">采码流水</button>
+              <button type="button" class="seg-btn" data-history-mode="events">连接与系统事件</button>
+            </div>
+          </div>
+
+          <form id="history-filter-form" class="filter-bar">
+            <div class="filter-item">
+              <label for="hist-zone">区域</label>
+              <select id="hist-zone" class="control control-sm">
+                <option value="">全部区域</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label for="hist-device">设备</label>
+              <select id="hist-device" class="control control-sm">
+                <option value="">全部设备</option>
+              </select>
+            </div>
+
+            <div id="hist-barcode-only" class="filter-item">
+              <label for="hist-noread">结果</label>
+              <select id="hist-noread" class="control control-sm">
+                <option value="">全部</option>
+                <option value="false">仅 OK</option>
+                <option value="true">仅 NoRead</option>
+              </select>
+            </div>
+
+            <div id="hist-event-cat-wrap" class="filter-item hidden">
+              <label for="hist-category">分类</label>
+              <select id="hist-category" class="control control-sm">
+                <option value="">全部分类</option>
+                <option value="CONNECTION">CONNECTION</option>
+                <option value="PROTOCOL">PROTOCOL</option>
+                <option value="FALLBACK">FALLBACK</option>
+                <option value="SQLSERVER">SQLSERVER</option>
+                <option value="AUDIT">AUDIT</option>
+                <option value="SYSTEM">SYSTEM</option>
+              </select>
+            </div>
+            <div id="hist-event-lvl-wrap" class="filter-item hidden">
+              <label for="hist-level">级别</label>
+              <select id="hist-level" class="control control-sm">
+                <option value="">全部级别</option>
+                <option value="INFO">INFO</option>
+                <option value="WARN">WARN</option>
+                <option value="ERROR">ERROR</option>
+              </select>
+            </div>
+
+            <div class="filter-item">
+              <label for="hist-from">起始时间</label>
+              <input id="hist-from" type="datetime-local" class="control control-sm" />
+            </div>
+            <div class="filter-item">
+              <label for="hist-to">结束时间</label>
+              <input id="hist-to" type="datetime-local" class="control control-sm" />
+            </div>
+            <div class="filter-item filter-item-grow">
+              <label for="hist-keyword">关键词</label>
+              <input id="hist-keyword" type="search" class="control control-sm" placeholder="条码 / 报文关键词" />
+            </div>
+            <div class="filter-actions">
+              <button type="submit" class="btn btn-primary btn-sm">查询</button>
+              <button id="btn-hist-reset" type="button" class="btn btn-default btn-sm">重置</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table" id="history-table">
+              <thead id="history-thead"></thead>
+              <tbody id="history-tbody">
+                <tr>
+                  <td colspan="7" class="empty-cell">点击查询加载记录</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <div id="history-page-info" class="muted mono">共 0 条 · 第 1 / 1 页</div>
+            <div class="pagination-controls">
+              <select id="hist-page-size" class="control control-xs" aria-label="每页条数">
+                <option value="20">20 / 页</option>
+                <option value="50" selected>50 / 页</option>
+                <option value="100">100 / 页</option>
+              </select>
+              <button id="btn-hist-first" type="button" class="btn btn-default btn-xs">首页</button>
+              <button id="btn-hist-prev" type="button" class="btn btn-default btn-xs">上一页</button>
+              <button id="btn-hist-next" type="button" class="btn btn-default btn-xs">下一页</button>
+              <button id="btn-hist-last" type="button" class="btn btn-default btn-xs">末页</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tab 3.3: 本地文件 -->
+        <div id="log-tab-files" class="panel hidden">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <label class="inline-label" for="files-device-filter">设备</label>
+              <select id="files-device-filter" class="control control-sm">
+                <option value="">全部归档</option>
+                <option value="SYSTEM">SYSTEM</option>
+              </select>
+              <button id="btn-refresh-files" type="button" class="btn btn-default btn-sm">刷新</button>
+            </div>
+            <div class="toolbar-group">
+              <span id="files-count-info" class="muted mono">共 0 个文件</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 130px;">日期</th>
+                  <th>文件名</th>
+                  <th style="width: 180px;">设备</th>
+                  <th style="width: 120px;" class="col-right">大小</th>
+                  <th style="width: 185px;">修改时间</th>
+                  <th style="width: 110px;" class="col-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="files-tbody">
+                <tr>
+                  <td colspan="6" class="empty-cell">暂无日志文件</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== View 4: 数据库配置 ==================== -->
+      <section id="database-view" class="view-section hidden">
+        <!-- Top 4 Compact Status Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">本地 SQLite</span>
+            <div id="db-stat-sqlite" class="kpi-value kpi-value-sm mono">--</div>
+            <div id="db-stat-sqlite-sub" class="kpi-sub mono truncate">--</div>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">SQL Server 同步</span>
+            <div id="db-stat-sql" class="kpi-value kpi-value-sm">--</div>
+            <div id="db-stat-sql-sub" class="kpi-sub mono truncate">--</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head-row">
+              <span class="kpi-label">兜底队列积压</span>
+              <button id="btn-db-replay-fallback" type="button" class="btn btn-default btn-xs">立即补传</button>
+            </div>
+            <div id="db-stat-fallback" class="kpi-value kpi-value-sm mono">0 条</div>
+            <div id="db-stat-fallback-sub" class="kpi-sub mono">SQLite 0 · SQL Server 0</div>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">进程内存</span>
+            <div id="db-stat-memory" class="kpi-value kpi-value-sm mono">--</div>
+            <div id="db-stat-memory-sub" class="kpi-sub mono truncate">去重 -- · 丢弃日志 0</div>
+          </div>
+        </div>
+
+        <!-- Database Config Form Panel -->
+        <div class="panel db-panel">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <span class="panel-heading">数据库配置</span>
+              <span id="db-edit-status" class="tag tag-warn hidden" role="status"></span>
+            </div>
+            <div class="toolbar-group">
+              <span id="db-updated-at" class="muted mono"></span>
+            </div>
+          </div>
+
+          <form id="database-config-form" novalidate>
+            <fieldset class="panel-body db-fields" id="db-fields" aria-label="数据库配置参数" disabled>
+
+              <!-- 01 SQL Server 连接 -->
+              <div class="form-section db-connection">
+                <div class="form-section-title"><span class="sec-num mono">01</span>SQL Server 连接
+                  <label class="switch-row">
+                    <input id="db-sql-enabled" type="checkbox" aria-label="启用 SQL Server 批量入库" />
+                    <span class="switch-track"></span>
+                    <span>批量入库</span>
+                    <span id="db-sql-enabled-label" class="switch-text">未启用</span>
+                  </label>
+                </div>
+                <div class="form-grid">
+
+                  <div class="form-field">
+                    <label for="db-sql-host">服务器地址</label>
+                    <input id="db-sql-host" type="text" class="control mono" placeholder="127.0.0.1,1433" />
+                  </div>
+                  <div class="form-field">
+                    <label for="db-sql-database">数据库名</label>
+                    <input id="db-sql-database" type="text" class="control mono" placeholder="ReaderDemo" />
+                  </div>
+                  <div class="form-field">
+                    <label for="db-sql-user">登录账号</label>
+                    <input id="db-sql-user" type="text" class="control mono" autocomplete="off" placeholder="reader_writer" />
+                  </div>
+                  <div class="form-field">
+                    <div class="label-row">
+                      <label for="db-sql-password">登录密码</label>
+                      <label id="db-sql-clear-pwd-wrap" class="checkbox-inline checkbox-compact hidden">
+                        <input id="db-sql-clear-pwd" type="checkbox" />
+                        <span>清除密码</span>
+                      </label>
+                    </div>
+                    <div class="password-wrap">
+                      <input id="db-sql-password" type="password" class="control mono" autocomplete="new-password" placeholder="输入登录密码" />
+                      <button type="button" class="icon-toggle" data-toggle-password="db-sql-password" aria-label="显示或隐藏密码">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+                          <circle cx="12" cy="12" r="2.8" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label for="db-sql-table">目标表名</label>
+                    <input id="db-sql-table" type="text" class="control mono" placeholder="dbo.PANEL_TRACE" />
+                  </div>
+                  <div class="form-field">
+                    <label for="db-sql-encrypt">加密模式</label>
+                    <select id="db-sql-encrypt" class="control mono">
+                      <option value="Optional">Optional</option>
+                      <option value="Mandatory">Mandatory</option>
+                      <option value="Strict">Strict</option>
+                    </select>
+                  </div>
+                  <div class="form-field form-field-full">
+                    <label class="switch-row">
+                      <input id="db-sql-trust-cert" type="checkbox" checked />
+                      <span class="switch-track"></span>
+                        <span class="switch-text">信任服务器证书</span>
+                    </label>
+                  </div>
+                  <div class="form-field form-field-full">
+                    <div class="label-row">
+                      <div class="label-group">
+                        <label for="db-sql-custom-conn">自定义连接串</label>
+                        <span id="db-sql-custom-badge" class="tag tag-info hidden">当前使用自定义连接串</span>
+                      </div>
+                      <label id="db-sql-clear-custom-wrap" class="checkbox-inline checkbox-compact hidden">
+                        <input id="db-sql-clear-custom" type="checkbox" />
+                        <span>清除自定义连接串</span>
+                      </label>
+                    </div>
+                    <input id="db-sql-custom-conn" type="password" class="control mono" maxlength="2048" autocomplete="new-password" placeholder="可选，优先于上方连接参数" aria-describedby="db-custom-hint" />
+                    <span class="field-hint" id="db-custom-hint"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 02 批量入库与去重策略 -->
+              <div class="form-section">
+                <div class="form-section-title"><span class="sec-num mono">02</span>批量入库与去重策略</div>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="db-sql-bulk-mode">批量写入模式</label>
+                    <select id="db-sql-bulk-mode" class="control mono">
+                      <option value="SqlBulkCopy">SqlBulkCopy</option>
+                      <option value="MultiRowInsert">MultiRowInsert</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="db-sql-batch-size">单批条数 (1–2000)</label>
+                    <input id="db-sql-batch-size" type="number" class="control mono" min="1" max="2000" value="100" />
+                  </div>
+                  <div class="form-field">
+                    <label for="db-sql-flush-ms">攒批刷新间隔 (ms · 50–60000)</label>
+                    <input id="db-sql-flush-ms" type="number" class="control mono" min="50" max="60000" value="500" />
+                  </div>
+                  <div class="form-field">
+                    <label for="db-sql-timeout">命令超时 (秒 · 5–300)</label>
+                    <input id="db-sql-timeout" type="number" class="control mono" min="5" max="300" value="30" />
+                  </div>
+                  <div class="form-field">
+                    <label for="db-global-dedup-min">全局入库去重（分钟）</label>
+                    <input id="db-global-dedup-min" type="number" class="control mono" min="0" max="1440" step="any" value="0.5" aria-describedby="db-global-dedup-hint" />
+                    <span id="db-global-dedup-hint" class="field-hint">填 0 关闭全局去重，设备自定义优先。</span>
+                  </div>
+                  <div class="form-field">
+                    <label for="db-sql-dedup-min">SQL 去重覆盖（分钟）</label>
+                    <input id="db-sql-dedup-min" type="number" class="control mono" min="0" max="1440" step="any" value="0" aria-describedby="db-sql-dedup-hint" />
+                    <span id="db-sql-dedup-hint" class="field-hint">填 0 沿用设备或全局时长。</span>
+                  </div>
+                  <div class="form-field form-field-full">
+                    <div class="switch-grid">
+                      <label class="switch-row">
+                        <input id="db-sql-db-dedup" type="checkbox" checked />
+                        <span class="switch-track"></span>
+                        <span class="switch-text">SQL Server 库内查重</span>
+                      </label>
+                      <label class="switch-row">
+                        <input id="db-sql-skip-noread" type="checkbox" checked />
+                        <span class="switch-track"></span>
+                        <span class="switch-text">SQL 不写入 NR</span>
+                      </label>
+                      <label class="switch-row">
+                        <input id="db-sql-utc" type="checkbox" />
+                        <span class="switch-track"></span>
+                        <span class="switch-text">使用 UTC 时间</span>
+                      </label>
+                      <label class="switch-row">
+                        <input id="db-sql-auto-create" type="checkbox" />
+                        <span class="switch-track"></span>
+                        <span class="switch-text">自动建表</span>
+                      </label>
+                    </div>
+                  </div>
+                  <details id="db-dedup-help" class="form-field-full dedup-help">
+                    <summary>去重时间怎么填？什么时候查库？</summary>
+                    <p>最多 1440 分钟，支持小数，保存时四舍五入到整秒。0.5 分钟等于 30 秒。</p>
+                    <p>采集时在内存按设备编号和板码去重，从上次放行的采集时间起算。重复读码不会延长时间，也不会逐条查询 SQLite。</p>
+                    <p>SQL 同步先在内存中对同批数据去重。开启「库内查重」且时长大于 0 时，正常写入还会按设备编号、板码和采集时间查目标表。关闭开关仍会核对事件 ID，断库补传只核对事件 ID。</p>
+                    <p>SQL 覆盖填 0 时，库内查重取该批最长时长，多台设备混写时，短时长的设备也会按最长时长查库。</p>
+                  </details>
+                </div>
+              </div>
+
+              <!-- 03 本地留存与防护 -->
+              <div class="form-section">
+                <div class="form-section-title"><span class="sec-num mono">03</span>本地留存与防护</div>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="db-sqlite-retention">SQLite 明细保留天数 (1–3650)</label>
+                    <input id="db-sqlite-retention" type="number" class="control mono" min="1" max="3650" value="90" />
+                  </div>
+                  <div class="form-field">
+                    <label for="db-log-retention">本地日志保留天数 (1–365)</label>
+                    <input id="db-log-retention" type="number" class="control mono" min="1" max="365" value="30" />
+                  </div>
+                </div>
+              </div>
+
+            </fieldset>
+
+            <div id="db-test-result" class="sqlserver-test-card hidden" role="status"></div>
+
+            <div class="db-form-footer">
+              <div id="db-config-alert" class="alert alert-danger hidden" role="alert"></div>
+              <div class="toolbar-group">
+                <button id="btn-db-test" type="button" class="btn btn-default btn-sm" disabled>测试连接</button>
+                <button id="btn-db-reload" type="button" class="btn btn-default btn-sm">重新加载</button>
+              </div>
+              <button id="btn-db-save" type="submit" class="btn btn-primary btn-sm" disabled>保存并生效</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== Modal 1: 新增 / 编辑设备 ==================== -->
+  <div id="device-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="device-modal-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="device-modal-title" class="modal-title">新增设备</h2>
+        <nav class="section-nav" aria-label="设备配置分区">
+          <button type="button" aria-controls="device-basic">基本信息</button>
+          <button type="button" aria-controls="device-network">网络连接</button>
+          <button type="button" aria-controls="device-framing">报文拆包</button>
+          <button type="button" aria-controls="device-rules">业务规则</button>
+        </nav>
+        <button type="button" class="modal-close" data-close-modal="device-modal" aria-label="关闭">&times;</button>
+        <div id="device-form-alert" class="alert alert-danger hidden" role="alert"></div>
+      </div>
+
+      <form id="device-form" novalidate>
+        <div class="modal-body">
+          <!-- 01 基础与主设备 -->
+          <div class="form-section" id="device-basic">
+            <div class="form-section-title"><span class="sec-num mono">01</span>基本信息</div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="dev-id">设备编号 <span class="req">*</span> <span class="field-code">SUB_EQP_ID</span></label>
+                <input id="dev-id" type="text" class="control mono" placeholder="如 READER_01" required />
+              </div>
+              <div class="form-field">
+                <label for="dev-name">设备名称 <span class="req">*</span> <span class="field-code">SUB_EQP_NAME</span></label>
+                <input id="dev-name" type="text" class="control" placeholder="如 入口读码器" required />
+              </div>
+              <div class="form-field">
+                <label for="dev-main-eqp-id">主设备编号 <span class="field-code">MAIN_EQP_ID</span></label>
+                <input id="dev-main-eqp-id" type="text" class="control mono" placeholder="如 LINE_01" />
+              </div>
+              <div class="form-field">
+                <label for="dev-main-eqp-name">主设备名称 <span class="field-code">MAIN_EQP_NAME</span></label>
+                <input id="dev-main-eqp-name" type="text" class="control" placeholder="如 示例产线" />
+              </div>
+              <div class="form-field">
+                <label for="dev-zone" class="label-row">区域 / 网段 <span class="field-hint">可输入或选择已有区域</span></label>
+                <div class="zone-picker">
+                  <input id="dev-zone" type="text" class="control" role="combobox" aria-autocomplete="list"
+                         aria-expanded="false" aria-controls="dev-zone-options" autocomplete="off" maxlength="64"
+                         placeholder="如 A 区，留空为默认区域" />
+                  <button id="dev-zone-toggle" type="button" aria-label="选择已有区域或网段" aria-controls="dev-zone-options"
+                          aria-expanded="false" tabindex="-1" title="查看全部已有区域">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div id="dev-zone-options" role="listbox" aria-label="已有区域或网段" hidden></div>
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="dev-protocol">协议</label>
+                <select id="dev-protocol" class="control mono"></select>
+              </div>
+              <div class="form-field">
+                <label for="dev-enabled">启用状态</label>
+                <label class="switch-row">
+                  <input id="dev-enabled" type="checkbox" checked />
+                  <span class="switch-track"></span>
+                  <span id="dev-enabled-label" class="switch-text">已启用</span>
+                </label>
+              </div>
+              <div class="form-field">
+                <label for="dev-remark">备注</label>
+                <input id="dev-remark" type="text" class="control" placeholder="可选" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 02 跨网段连接 -->
+          <div class="form-section" id="device-network">
+            <div class="form-section-title"><span class="sec-num mono">02</span>网络连接</div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="dev-host">目标主机 <span class="req">*</span> <span class="field-code">Host</span></label>
+                <input id="dev-host" type="text" class="control mono" placeholder="IP / 域名，如 192.0.2.30" required />
+              </div>
+              <div class="form-field">
+                <label for="dev-port">目标端口 <span class="req">*</span></label>
+                <input id="dev-port" type="number" class="control mono" min="1" max="65535" value="4321" required />
+              </div>
+              <div class="form-field form-field-full">
+                <label for="dev-nic-select">出口网卡 <span class="field-code">LocalBindIp</span></label>
+                <div class="nic-row">
+                  <select id="dev-nic-select" class="control mono"></select>
+                  <button id="btn-reload-nics" type="button" class="btn btn-default btn-sm">刷新网卡</button>
+                </div>
+                <input id="dev-nic-custom" type="text" class="control mono hidden mt-6" aria-label="自定义出口 IP" placeholder="输入本地出口 IP，留空走默认路由" />
+              </div>
+              <div class="form-field">
+                <label for="dev-connect-timeout">连接超时 (ms)</label>
+                <input id="dev-connect-timeout" type="number" class="control mono" min="200" max="60000" value="5000" />
+              </div>
+              <div class="form-field">
+                <label for="dev-keepalive-time">KeepAlive 周期 (ms)</label>
+                <input id="dev-keepalive-time" type="number" class="control mono" min="1000" max="300000" value="15000" />
+              </div>
+              <div class="form-field">
+                <label for="dev-keepalive-intv">KeepAlive 间隔 (ms)</label>
+                <input id="dev-keepalive-intv" type="number" class="control mono" min="1000" max="60000" value="5000" />
+              </div>
+              <div class="form-field">
+                <label for="dev-max-reconnect">最大重连退避 (ms)</label>
+                <input id="dev-max-reconnect" type="number" class="control mono" min="1000" max="300000" value="10000" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 03 报文拆包 -->
+          <div class="form-section" id="device-framing">
+            <div class="form-section-title"><span class="sec-num mono">03</span>报文拆包</div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="dev-header">帧头过滤 <span class="field-code">HeaderPrefix</span></label>
+                <input id="dev-header" type="text" class="control mono" placeholder="默认留空，支持 HEX:02" />
+              </div>
+              <div class="form-field">
+                <label for="dev-tail-preset">帧尾分隔符 <span class="field-code">TailDelimiter</span></label>
+                <select id="dev-tail-preset" class="control mono">
+                  <option value="\r\n">\r\n (CRLF)</option>
+                  <option value="\n">\n (LF)</option>
+                  <option value="\r">\r (CR)</option>
+                  <option value="">无填充 (静音切帧)</option>
+                  <option value="__CUSTOM__">自定义 / HEX</option>
+                </select>
+                <input id="dev-tail-custom" type="text" class="control mono hidden mt-6" aria-label="自定义帧尾" placeholder="如 HEX:0D0A 或 \x03" />
+              </div>
+              <div class="form-field">
+                <label for="dev-encoding">字符编码</label>
+                <select id="dev-encoding" class="control mono">
+                  <option value="ASCII">ASCII</option>
+                  <option value="UTF-8">UTF-8</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="dev-frame-timeout">静音切帧窗口 (ms)</label>
+                <input id="dev-frame-timeout" type="number" class="control mono" min="10" max="10000" value="50" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 04 去重与业务规则 -->
+          <div class="form-section" id="device-rules">
+            <div class="form-section-title"><span class="sec-num mono">04</span>去重与业务规则</div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="dev-trace-type">追踪类型 <span class="req">*</span> <span class="field-code">TRACE_TYPE</span></label>
+                <select id="dev-trace-type" class="control mono" required aria-describedby="dev-trace-hint">
+                  <option value="TrackIn">TrackIn</option>
+                  <option value="TrackOut">TrackOut</option>
+                </select>
+                <span id="dev-trace-hint" class="field-hint hidden"></span>
+              </div>
+              <div class="form-field">
+                <label for="dev-slice-type">切片类型 <span class="field-code">SLICE_TYPE</span></label>
+                <input id="dev-slice-type" type="text" class="control mono" placeholder="默认留空" />
+              </div>
+              <div class="form-field">
+                <label for="dev-default-lot-id">默认批次 <span class="field-code">LOT_ID</span></label>
+                <input id="dev-default-lot-id" type="text" class="control mono" placeholder="默认留空" />
+              </div>
+              <div class="form-field">
+                <label for="dev-noread-tokens">无码关键字 <span id="dev-noread-required" class="req">*</span> <span class="field-hint">用逗号分隔</span></label>
+                <input id="dev-noread-tokens" type="text" class="control mono" value="NoRead,NR" placeholder="如 NoRead,NR,NG" />
+              </div>
+              <div class="form-field form-field-full noread-option">
+                <label class="switch-row" for="dev-ignore-noread">
+                  <input type="checkbox" id="dev-ignore-noread" role="switch" aria-describedby="dev-noread-hint" checked />
+                  <span class="switch-track"></span>
+                  <span class="switch-text">忽略 NR（常驻模式）</span>
+                </label>
+                <span class="field-hint" id="dev-noread-hint"></span>
+              </div>
+              <div class="form-field form-field-full">
+                <label for="dev-dedup-mode">入库去重（分钟）</label>
+                <div class="dedup-row">
+                  <select id="dev-dedup-mode" class="control">
+                    <option value="global">跟随全局配置</option>
+                    <option value="off">关闭去重</option>
+                    <option value="custom">自定义时长</option>
+                    <option id="dev-dedup-legacy" value="legacy" hidden>保留旧防抖设置</option>
+                  </select>
+                  <div id="dev-dedup-minutes-wrap" class="dedup-minutes-wrap hidden">
+                    <input id="dev-dedup-minutes" type="number" class="control mono" aria-label="自定义去重时长（分钟）" aria-describedby="dev-dedup-hint" min="0" max="1440" step="any" value="1" />
+                    <span class="dedup-unit">分钟</span>
+                  </div>
+                </div>
+                <span id="dev-dedup-hint" class="field-hint hidden"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-device-top" type="button" class="btn btn-ghost">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 6.2c4-2 9-2 13 0M6.5 13 12 7.5 17.5 13M12 7.5V20"/></svg>回到顶部
+          </button>
+          <button type="button" class="btn btn-default" data-close-modal="device-modal">取消</button>
+          <button id="device-submit-btn" type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="device-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="device-detail-title" aria-describedby="detail-name">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="device-detail-title" class="modal-title">设备详情</h2>
+        <button type="button" class="modal-close" data-close-modal="device-detail-modal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="reader-identity">
+          <svg class="icon" aria-hidden="true"><use href="#scanner"/></svg>
+          <div>
+            <h3 id="detail-id" class="mono"></h3>
+            <div id="detail-name"></div>
+          </div>
+          <span id="detail-state" class="state-pill" role="status"><span class="status-dot"></span><span></span></span>
+        </div>
+        <section class="connection-history" aria-label="连接记录">
+          <dl>
+            <div>
+              <dt>首次连接时间</dt>
+              <dd><time id="detail-first-connected-at"></time></dd>
+            </div>
+            <div>
+              <dt>最近连接时间</dt>
+              <dd><time id="detail-last-connected-at"></time></dd>
+            </div>
+            <div>
+              <dt>最近断联时间</dt>
+              <dd><time id="detail-last-disconnected-at"></time></dd>
+            </div>
+          </dl>
+          <p id="detail-connection-note"></p>
+        </section>
+        <dl class="reader-facts">
+          <div><dt>区域 / 网段</dt><dd id="detail-zone"></dd></div>
+          <div><dt>目标地址</dt><dd id="detail-endpoint" class="mono"></dd></div>
+          <div><dt>主设备</dt><dd id="detail-main"></dd></div>
+          <div><dt>出口网卡</dt><dd id="detail-bind" class="mono"></dd></div>
+          <div><dt>追踪类型</dt><dd id="detail-trace"></dd></div>
+          <div><dt>入库去重</dt><dd id="detail-dedup"></dd></div>
+          <div><dt>最近条码</dt><dd id="detail-barcode" class="mono"></dd></div>
+          <div><dt>接收时间</dt><dd id="detail-received" class="mono"></dd></div>
+        </dl>
+      </div>
+      <div class="modal-footer">
+        <button id="detail-logs" type="button" class="btn btn-default">设备日志</button>
+        <button id="detail-edit" type="button" class="btn btn-primary">编辑设备</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 2: 单机探测 ==================== -->
+  <div id="probe-single-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="probe-single-title">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <div>
+          <h2 id="probe-single-title" class="modal-title">连通探测</h2>
+          <p id="probe-single-subtitle" class="modal-subtitle mono"></p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="probe-single-modal" aria-label="关闭">&times;</button>
+      </div>
+      <div id="probe-single-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="btn-probe-single-retry" type="button" class="btn btn-default">重试</button>
+        <button type="button" class="btn btn-primary" data-close-modal="probe-single-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 3: 批量探测 ==================== -->
+  <div id="probe-batch-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="probe-batch-title">
+    <div class="modal modal-xl">
+      <div class="modal-header">
+        <h2 id="probe-batch-title" class="modal-title">批量连通探测</h2>
+        <button type="button" class="modal-close" data-close-modal="probe-batch-modal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="toolbar toolbar-flat">
+          <div class="toolbar-group">
+            <label class="inline-label" for="probe-batch-zone">区域</label>
+            <select id="probe-batch-zone" class="control control-sm">
+              <option value="">全部区域</option>
+            </select>
+            <button id="btn-run-batch-probe" type="button" class="btn btn-primary btn-sm">开始探测</button>
+          </div>
+          <div id="probe-batch-summary" class="toolbar-group"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 112px;">区域</th>
+                <th style="width: 165px;">设备</th>
+                <th style="width: 145px;">目标地址</th>
+                <th style="width: 110px;">出口网卡</th>
+                <th style="width: 128px;">状态</th>
+                <th style="width: 80px;" class="col-right">RTT</th>
+                <th style="width: 140px;">解析端点</th>
+                <th>诊断信息</th>
+              </tr>
+            </thead>
+            <tbody id="probe-batch-tbody">
+              <tr>
+                <td colspan="8" class="empty-cell">选择区域后开始探测</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="probe-batch-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 4: 导入 JSON ==================== -->
+  <div id="import-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h2 id="import-modal-title" class="modal-title">导入设备 JSON</h2>
+        <button type="button" class="modal-close" data-close-modal="import-modal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="import-alert" class="alert hidden" role="alert"></div>
+        <div class="form-field">
+          <label for="import-file-input">配置文件 (.json)</label>
+          <input id="import-file-input" type="file" accept=".json,application/json" class="control" />
+        </div>
+        <div id="import-preview" class="import-preview hidden"></div>
+        <label class="checkbox-inline mt-12">
+          <input id="import-overwrite" type="checkbox" />
+          <span>覆盖同编号设备</span>
+        </label>
+        <div id="import-result" class="import-result hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-close-modal="import-modal">关闭</button>
+        <button id="btn-submit-import" type="button" class="btn btn-primary" disabled>导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 5: 修改密钥 ==================== -->
+  <div id="change-key-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="change-key-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="change-key-title" class="modal-title">修改访问密钥</h2>
+        <button type="button" class="modal-close" data-close-modal="change-key-modal" aria-label="关闭">&times;</button>
+      </div>
+      <form id="change-key-form" novalidate>
+        <div class="modal-body">
+          <div id="change-key-alert" class="alert alert-danger hidden" role="alert"></div>
+          <div class="form-stack">
+            <div class="form-field">
+              <label for="ck-current">当前密钥 <span class="req">*</span></label>
+              <input id="ck-current" type="password" class="control" autocomplete="current-password" placeholder="输入当前密钥" required />
+            </div>
+            <div class="form-field">
+              <label for="ck-new">新密钥 <span class="req">*</span></label>
+              <input id="ck-new" type="password" class="control" autocomplete="new-password" minlength="6" placeholder="至少 6 位" required />
+            </div>
+            <div class="form-field">
+              <label for="ck-confirm">确认新密钥 <span class="req">*</span></label>
+              <input id="ck-confirm" type="password" class="control" autocomplete="new-password" minlength="6" placeholder="再次输入新密钥" required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-close-modal="change-key-modal">取消</button>
+          <button id="ck-submit-btn" type="submit" class="btn btn-primary">确认</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 6: 系统健康 ==================== -->
+  <div id="health-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="health-modal-title">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h2 id="health-modal-title" class="modal-title">系统健康</h2>
+        <button type="button" class="modal-close" data-close-modal="health-modal" aria-label="关闭">&times;</button>
+      </div>
+      <div id="health-modal-body" class="modal-body"></div>
+      <div class="modal-footer modal-footer-between">
+        <button id="btn-test-sqlserver" type="button" class="btn btn-default">测试 SQL Server 连通</button>
+        <div class="footer-right-group">
+          <button id="btn-refresh-health-modal" type="button" class="btn btn-default">刷新</button>
+          <button type="button" class="btn btn-primary" data-close-modal="health-modal">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 7: 二次确认 ==================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title" class="modal-title">确认操作</h2>
+        <button type="button" class="modal-close" data-close-modal="confirm-modal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" class="confirm-text"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-close-modal="confirm-modal">取消</button>
+        <button id="confirm-modal-ok" type="button" class="btn btn-danger">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
